@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-heading">
+        <div>
+            <h2><i class="fas fa-id-card"></i> Student Record</h2>
+            <p>{{ record.student_name }} · {{ record.enrollment_no }}</p>
+        </div>
+        {% if current_user.role == 'admin' %}
+        <a class="btn btn-primary" href="{{ url_for('edit_student', record_id=record.id) }}"><i class="fas fa-edit"></i> Edit Record</a>
+        {% endif %}
+    </div>
+    <section class="dashboard-panel">
+        <h3>Personal Information</h3>
+        <dl class="detail-grid">
+            <dt>Student name</dt><dd>{{ record.student_name }}</dd>
+            <dt>Father's name</dt><dd>{{ record.father_name }}</dd>
+            <dt>Mother's name</dt><dd>{{ record.mother_name }}</dd>
+            <dt>Date of birth</dt><dd>{{ record.dob.strftime('%d %B %Y') }}</dd>
+            <dt>Gender</dt><dd>{{ record.gender }}</dd>
+            <dt>Category</dt><dd>{{ record.category }} / {{ record.subcategory }}</dd>
+            <dt>Nationality</dt><dd>{{ record.nationality }}</dd>
+        </dl>
+    </section>
+    <section class="dashboard-panel">
+        <h3>Contact Information</h3>
+        <dl class="detail-grid">
+            <dt>Mobile</dt><dd>{{ record.mobile_no }}</dd>
+            <dt>Email</dt><dd>{{ record.email or 'Not provided' }}</dd>
+            <dt>Address</dt><dd>{{ record.address }}</dd>
+            <dt>City / State</dt><dd>{{ record.city }}, {{ record.state }}</dd>
+            <dt>Pincode</dt><dd>{{ record.pincode }}</dd>
+        </dl>
+    </section>
+    <section class="dashboard-panel">
+        <h3>Academic Information</h3>
+        <dl class="detail-grid">
+            <dt>Enrollment number</dt><dd>{{ record.enrollment_no }}</dd>
+            <dt>UG roll number</dt><dd>{{ record.ug_roll_no or 'Not provided' }}</dd>
+            <dt>Course</dt><dd>{{ record.course }}</dd>
+            <dt>Fee receipt number</dt><dd>{{ record.fee_receipt_no or 'Not provided' }}</dd>
+            <dt>Fee amount</dt><dd>{{ record.fee_amount if record.fee_amount is not none else 'Not provided' }}</dd>
+            <dt>Hostel</dt><dd>{{ 'Yes' if record.hostel else 'No' }}</dd>
+            <dt>Verification</dt><dd>{{ 'Verified' if record.verified else 'Pending' }}</dd>
+            <dt>Last updated</dt><dd>{{ record.timestamp.strftime('%d %b %Y, %H:%M') if record.timestamp else '—' }}</dd>
+        </dl>
+    </section>
+</div>
+{% endblock %}

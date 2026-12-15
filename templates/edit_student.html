@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h2><i class="fas fa-user-edit"></i> Edit Student Record</h2>
+    <p>Enrollment number cannot be changed because it is the student's login username.</p>
+    <form method="POST" class="student-form">
+        <div class="form-row">
+            <div class="form-group"><label for="student_name">Student name</label><input id="student_name" name="student_name" required value="{{ record.student_name }}"></div>
+            <div class="form-group"><label for="father_name">Father's name</label><input id="father_name" name="father_name" required value="{{ record.father_name }}"></div>
+            <div class="form-group"><label for="mother_name">Mother's name</label><input id="mother_name" name="mother_name" required value="{{ record.mother_name }}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label for="dob">Date of birth</label><input id="dob" name="dob" type="date" required value="{{ record.dob.isoformat() }}"></div>
+            <div class="form-group"><label for="gender">Gender</label><input id="gender" name="gender" required value="{{ record.gender }}"></div>
+            <div class="form-group"><label for="enrollment_no">Enrollment number</label><input id="enrollment_no" value="{{ record.enrollment_no }}" disabled></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label for="mobile_no">Mobile</label><input id="mobile_no" name="mobile_no" required value="{{ record.mobile_no }}"></div>
+            <div class="form-group"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ record.email or '' }}"></div>
+            <div class="form-group"><label for="ug_roll_no">UG roll number</label><input id="ug_roll_no" name="ug_roll_no" value="{{ record.ug_roll_no or '' }}"></div>
+        </div>
+        <div class="form-group"><label for="address">Address</label><textarea id="address" name="address" required>{{ record.address }}</textarea></div>
+        <div class="form-row">
+            <div class="form-group"><label for="city">City</label><input id="city" name="city" required value="{{ record.city }}"></div>
+            <div class="form-group"><label for="state">State</label><input id="state" name="state" required value="{{ record.state }}"></div>
+            <div class="form-group"><label for="pincode">Pincode</label><input id="pincode" name="pincode" required value="{{ record.pincode }}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label for="category">Category</label><input id="category" name="category" required value="{{ record.category }}"></div>
+            <div class="form-group"><label for="subcategory">Subcategory</label><input id="subcategory" name="subcategory" required value="{{ record.subcategory }}"></div>
+            <div class="form-group"><label for="nationality">Nationality</label><input id="nationality" name="nationality" required value="{{ record.nationality }}"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label for="course">Course</label><input id="course" name="course" required value="{{ record.course }}"></div>
+            <div class="form-group"><label for="fee_receipt_no">Fee receipt number</label><input id="fee_receipt_no" name="fee_receipt_no" value="{{ record.fee_receipt_no or '' }}"></div>
+            <div class="form-group"><label for="fee_amount">Fee amount</label><input id="fee_amount" name="fee_amount" type="number" step="0.01" value="{{ record.fee_amount if record.fee_amount is not none else '' }}"></div>
+        </div>
+        <div class="form-group">
+            <label for="hostel">Hostel accommodation</label>
+            <select id="hostel" name="hostel">
+                <option value="no" {{ 'selected' if not record.hostel }}>No</option>
+                <option value="yes" {{ 'selected' if record.hostel }}>Yes</option>
+            </select>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+            <a href="{{ url_for('student_record_detail', record_id=record.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

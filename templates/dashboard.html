@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-heading">
+        <div>
+            <h2><i class="fas fa-tachometer-alt"></i> {{ current_user.role|title }} Dashboard</h2>
+            <p>Live overview of the latest information currently saved in the database.</p>
+        </div>
+        {% if current_user.role == 'admin' %}
+        <a class="btn btn-primary" href="{{ url_for('add_student') }}"><i class="fas fa-user-plus"></i> Add Student</a>
+        {% endif %}
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-info"><h3>Total Students</h3><p>{{ stats.total_students }}</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon pending-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-info"><h3>Pending Verification</h3><p>{{ stats.pending_verifications }}</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon verified-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-info"><h3>Verified</h3><p>{{ stats.total_students - stats.pending_verifications }}</p></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-cubes"></i></div>
+            <div class="stat-info"><h3>Blocks in Chain</h3><p>{{ stats.total_blocks }}</p></div>
+        </div>
+    </div>
+
+    {% if current_user.role in ('admin', 'verifier') %}
+    <section class="dashboard-panel">
+        <div class="panel-heading">
+            <h3><i class="fas fa-chart-bar"></i> Verification Overview</h3>
+            <a href="{{ url_for('student_records') }}">All student records</a>
+        </div>
+        {% set verified_count = stats.total_students - stats.pending_verifications %}
+        {% set verified_percent = (verified_count * 100 / stats.total_students)|round|int if stats.total_students else 0 %}
+        <div class="chart-row">
+            <span>Verified <strong>{{ verified_count }}</strong></span>
+            <div class="chart-track"><div class="chart-fill verified-fill" style="width: {{ verified_percent }}%"></div></div>
+            <span>{{ verified_percent }}%</span>
+        </div>
+        {% set pending_percent = (stats.pending_verifications * 100 / stats.total_students)|round|int if stats.total_students else 0 %}
+        <div class="chart-row">
+            <span>Pending <strong>{{ stats.pending_verifications }}</strong></span>
+            <div class="chart-track"><div class="chart-fill pending-fill" style="width: {{ pending_percent }}%"></div></div>
+            <span>{{ pending_percent }}%</span>
+        </div>
+    </section>
+
+    <section class="dashboard-panel">
+        <div class="panel-heading">
+            <h3><i class="fas fa-user-graduate"></i> Latest Student Records</h3>
+            <span>Most recently added or edited</span>
+        </div>
+        <div class="table-wrap">
+            <table class="records-table dashboard-table">
+                <thead><tr><th>Enrollment</th><th>Student</th><th>Course</th><th>Status</th><th>Last updated</th><th></th></tr></thead>
+                <tbody>
+                {% for record in recent_students %}
+                    <tr>
+                        <td>{{ record.enrollment_no }}</td>
+                        <td>{{ record.student_name }}</td>
+                        <td>{{ record.course }}</td>
+                        <td>{{ 'Verified' if record.verified else 'Pending' }}</td>
+                        <td>{{ record.timestamp.strftime('%d %b %Y, %H:%M') if record.timestamp else '—' }}</td>
+                        <td><a href="{{ url_for('student_record_detail', record_id=record.id) }}">View</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center">No student records found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="dashboard-columns">
+        <section class="dashboard-panel">
+            <div class="panel-heading"><h3><i class="fas fa-history"></i> Recent Activity</h3></div>
+            <ul class="activity-list">
+                {% for event in recent_activity %}
+                <li class="activity-item">
+                    <i class="fas fa-circle-nodes"></i>
+                    <div class="activity-details">
+                        <span class="activity-text">{{ event.details }}{% if event.target %} — {{ event.target }}{% endif %}</span>
+                        <span class="activity-time">{{ event.actor_username }} ({{ event.actor_role }}) · {{ event.timestamp.strftime('%d %b %Y, %H:%M') }}</span>
+                    </div>
+                </li>
+                {% else %}
+                <li class="empty-state">No activity recorded yet.</li>
+                {% endfor %}
+            </ul>
+        </section>
+        <section class="dashboard-panel">
+            <div class="panel-heading"><h3><i class="fas fa-right-to-bracket"></i> Recent Login Activity</h3></div>
+            <div class="audit-list">
+                {% for event in login_activity %}
+                <div class="audit-row">
+                    <div><strong>{{ event.actor_username }}</strong><span>{{ event.actor_role }}</span></div>
+                    <div class="{{ 'audit-success' if event.success else 'audit-failure' }}">{{ 'Success' if event.success else 'Failed' }}</div>
+                    <time>{{ event.timestamp.strftime('%d %b %Y, %H:%M') }}</time>
+                </div>
+                {% else %}
+                <p class="empty-state">No login attempts recorded yet.</p>
+                {% endfor %}
+            </div>
+            <p class="privacy-note">Login history includes account, role, time and result only. Passwords are never recorded.</p>
+        </section>
+    </div>
+    {% else %}
+    <section class="dashboard-panel">
+        <h3><i class="fas fa-user-graduate"></i> My Student Record</h3>
+        {% for record in recent_students %}
+            <p>{{ record.student_name }} · {{ record.enrollment_no }} · {{ record.course }}</p>
+            <a href="{{ url_for('student_record_detail', record_id=record.id) }}">View my full record</a>
+        {% else %}
+            <p class="empty-state">No student record is linked to this account.</p>
+        {% endfor %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

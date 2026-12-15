@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container recovery-container">
+    <h2><i class="fas fa-life-ring"></i> Account Recovery</h2>
+    <p>For your privacy, account credentials are not displayed or sent automatically.</p>
+    <div class="recovery-option">
+        <h3>Forgot your username?</h3>
+        <p>Student usernames are enrollment numbers. If you do not have your enrollment number, contact the administrator and verify your identity. Admin and verifier usernames can be looked up by an administrator.</p>
+    </div>
+    <div class="recovery-option">
+        <h3>Forgot your password?</h3>
+        <p>Contact an administrator to reset your account password. After signing in with the temporary password, change it immediately in Settings.</p>
+    </div>
+    <div class="recovery-option">
+        <h3>Forgot both username and password?</h3>
+        <p>Ask a trusted operator with access to the application server to run <code>flask --app app recover-account</code>. It lists usernames and roles, lets the operator select your account, and sets a new password. Student usernames are enrollment numbers.</p>
+        <p>Administrators who can sign in can use the <strong>Accounts &amp; Recovery</strong> page to look up usernames and reset passwords.</p>
+    </div>
+    <div class="recovery-option">
+        <h3>Why can't I see the old password?</h3>
+        <p>Passwords are saved as one-way hashes in the database, not as readable text. No administrator can retrieve the old password; it must be reset to a new one.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('login') }}">Back to Login</a>
+</div>
+{% endblock %}

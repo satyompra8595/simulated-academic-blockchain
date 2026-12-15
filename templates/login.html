@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="login-container">
+    <h2>Login</h2>
+    
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} popup-message">
+                    {{ message }}
+                    <span class="close-btn" onclick="this.parentElement.style.display='none'">×</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+        <div class="form-group">
+            <label for="user_type">Login As</label>
+            <select id="user_type" name="user_type" required>
+                <option value="">Select User Type</option>
+                <option value="admin">Admin</option>
+                <option value="verifier">Verifier</option>
+                <option value="student">Student</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label id="username-label">Enrollment Number</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+
+        <div class="form-group">
+            <label id="password-label">Date of Birth (DDMMYYY)</label>
+            <input type="text" id="password" name="password" placeholder="DDMMYYY" required>
+        </div>
+
+        <button type="submit" class="btn">Login</button>
+    </form>
+    <p class="recovery-link">
+        Forgot your username or password?
+        <a href="{{ url_for('account_recovery') }}">View account recovery options</a>
+    </p>
+</div>
+
+<script>
+    // Dynamic label changing
+    document.getElementById('user_type').addEventListener('change', function() {
+        const type = this.value;
+        if (type !== 'student') {
+            document.getElementById('username-label').textContent = 'Username';
+            document.getElementById('password-label').textContent = 'Password';
+            document.getElementById('password').type = 'password';
+            document.getElementById('password').placeholder = '';
+        }
+    });
+    
+    // Auto-close popups after 5 seconds
+    setTimeout(() => {
+        const popups = document.querySelectorAll('.popup-message');
+        popups.forEach(popup => {
+            popup.style.display = 'none';
+        });
+    }, 5000);
+</script>
+{% endblock %}

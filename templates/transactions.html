@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="transactions-container">
+    <h2><i class="fas fa-exchange-alt"></i> Transaction History</h2>
+    
+    <div class="transaction-filters">
+        <form class="filter-form">
+            <div class="form-group">
+                <label for="search"><i class="fas fa-search"></i> Search</label>
+                <input type="text" id="search" placeholder="Search transactions...">
+            </div>
+            <div class="form-group">
+                <label for="type"><i class="fas fa-filter"></i> Filter by Type</label>
+                <select id="type">
+                    <option value="all">All Transactions</option>
+                    <option value="student">Student Records</option>
+                    <option value="verification">Verifications</option>
+                    <option value="system">System</option>
+                </select>
+            </div>
+        </form>
+    </div>
+    
+    <div class="transactions-list">
+        {% for block in blocks %}
+        <div class="transaction-item">
+            <div class="transaction-header">
+                <span class="transaction-type">
+                    {% if 'student' in block.data.lower() %}
+                        <i class="fas fa-user-graduate"></i> Student Record
+                    {% elif 'verified' in block.data.lower() %}
+                        <i class="fas fa-check-circle"></i> Verification
+                    {% else %}
+                        <i class="fas fa-cog"></i> System
+                    {% endif %}
+                </span>
+                <span class="transaction-timestamp">
+                    {{ block.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}
+                </span>
+            </div>
+            <div class="transaction-details">
+                <p>{{ block.data }}</p>
+                <div class="transaction-meta">
+                    <span class="block-ref">Block #{{ block.index }}</span>
+                    <span class="hash">Hash: {{ block.hash[:10] }}...{{ block.hash[-10:] }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="pagination">
+        <button class="btn btn-prev" disabled><i class="fas fa-chevron-left"></i> Previous</button>
+        <span class="page-info">Page 1 of 1</span>
+        <button class="btn btn-next" disabled>Next <i class="fas fa-chevron-right"></i></button>
+    </div>
+</div>
+{% endblock %}

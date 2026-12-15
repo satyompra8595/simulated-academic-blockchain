@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="student-records-container">
+    <h2>
+        {% if current_user.role == 'student' %}
+            <i class="fas fa-user-graduate"></i> My Academic Record
+        {% else %}
+            <i class="fas fa-users"></i> Student Records
+        {% endif %}
+    </h2>
+    
+    <table class="records-table">
+        <thead>
+            <tr>
+                <th>Enrollment No</th>
+                <th>Student Name</th>
+                <th>Father's Name</th>
+                <th>Mother's Name</th>
+                {% if current_user.role in ('admin', 'verifier') %}
+                <th>Course</th>
+                <th>Contact</th>
+                <th>Last Updated</th>
+                <th>Details</th>
+                {% endif %}
+                <th>Status</th>
+                {% if current_user.role in ('admin', 'verifier') %}
+                <th>Action</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.enrollment_no }}</td>
+                <td>{{ record.student_name }}</td>
+                <td>{{ record.father_name }}</td>
+                <td>{{ record.mother_name }}</td>
+                {% if current_user.role in ('admin', 'verifier') %}
+                <td>{{ record.course }}</td>
+                <td>{{ record.mobile_no }}{% if record.email %}<br>{{ record.email }}{% endif %}</td>
+                <td>{{ record.timestamp.strftime('%d %b %Y, %H:%M') if record.timestamp else '—' }}</td>
+                <td><a href="{{ url_for('student_record_detail', record_id=record.id) }}">View all</a></td>
+                {% endif %}
+                <td>
+                    {% if record.verified %}
+                    <span class="badge verified">
+                        <i class="fas fa-check-circle"></i> Verified
+                    </span>
+                    {% else %}
+                    <span class="badge pending">
+                        <i class="fas fa-clock"></i> Pending
+                    </span>
+                    {% endif %}
+                </td>
+                {% if current_user.role == 'verifier' and not record.verified %}
+                <td>
+                    <a href="{{ url_for('verify_student', record_id=record.id) }}" 
+                       class="btn btn-verify">
+                        <i class="fas fa-check"></i> Verify
+                    </a>
+                </td>
+                {% elif current_user.role == 'verifier' %}
+                <td>—</td>
+                {% elif current_user.role == 'admin' %}
+                <td><a class="btn btn-secondary" href="{{ url_for('edit_student', record_id=record.id) }}">Edit</a></td>
+                {% endif %}
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="{% if current_user.role in ('admin', 'verifier') %}10{% else %}5{% endif %}" class="text-center">
+                    No records found
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

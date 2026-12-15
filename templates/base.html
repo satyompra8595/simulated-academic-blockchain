@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Data Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="{{ 'dark-theme' if request.cookies.get('theme') == 'dark' else 'light-theme' }}">
+    <div class="sidebar">
+        <!-- Toggle Button -->
+        <button class="toggle-btn onclick="toggleSidebar()">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        
+        <!-- Sidebar Header -->
+        <div class="sidebar-header">
+            <i class="fas fa-graduation-cap"></i>
+            <span class="sidebar-title">AcademicChain</span>
+        </div>
+        
+        <!-- Sidebar Menu -->
+        <ul class="sidebar-menu">
+            <li class="{{ 'active' if request.endpoint == 'dashboard' }}">
+                <a href="{{ url_for('dashboard') }}">
+                    <i class="fas fa-home"></i>
+                    <span class="menu-text">Home</span>
+                </a>
+            </li>
+            
+            {% if current_user.is_authenticated %}
+                <li class="{{ 'active' if request.endpoint == 'transactions' }}">
+                    <a href="{{ url_for('transactions') }}">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span class="menu-text">Transactions</span>
+                    </a>
+                </li>
+                
+                <li class="{{ 'active' if request.endpoint == 'blocks' }}">
+                    <a href="{{ url_for('blocks') }}">
+                        <i class="fas fa-cubes"></i>
+                        <span class="menu-text">Blocks</span>
+                    </a>
+                </li>
+                
+                <li class="{{ 'active' if request.endpoint == 'student_records' }}">
+                    <a href="{{ url_for('student_records') }}">
+                        <i class="fas fa-users"></i>
+                        <span class="menu-text">Student Records</span>
+                    </a>
+                </li>
+                
+                {% if current_user.role == 'admin' %}
+                    <li class="{{ 'active' if request.endpoint == 'add_student' }}">
+                        <a href="{{ url_for('add_student') }}">
+                            <i class="fas fa-user-plus"></i>
+                            <span class="menu-text">Add Student</span>
+                        </a>
+                    </li>
+                    <li class="{{ 'active' if request.endpoint == 'admin_accounts' }}">
+                        <a href="{{ url_for('admin_accounts') }}">
+                            <i class="fas fa-user-shield"></i>
+                            <span class="menu-text">Accounts & Recovery</span>
+                        </a>
+                    </li>
+                {% endif %}
+                
+                <li class="{{ 'active' if request.endpoint == 'settings' }}">
+                    <a href="{{ url_for('settings') }}">
+                        <i class="fas fa-cog"></i>
+                        <span class="menu-text">Settings</span>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+        
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+            {% if current_user.is_authenticated %}
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span class="user-details">
+                        <span class="username">{{ current_user.username }}</span>
+                        <span class="user-role">({{ current_user.role }})</span>
+                    </span>
+                </div>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="logout-text">Logout</span>
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span class="login-text">Login</span>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Page Content -->
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Toggle sidebar collapse/expand
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            sidebar.classList.toggle('collapsed');
+            
+            // Save state in localStorage
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        }
+        
+        // Initialize sidebar state
+        document.addEventListener('DOMContentLoaded', function() {
+            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isCollapsed) {
+                document.querySelector('.sidebar').classList.add('collapsed');
+            }
+            
+            // Theme switching functionality
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.className = savedTheme + '-theme';
+            
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                if (btn.dataset.theme === savedTheme) {
+                    btn.classList.add('active');
+                }
+                
+                btn.addEventListener('click', function() {
+                    const theme = this.dataset.theme;
+                    document.body.className = theme + '-theme';
+                    localStorage.setItem('theme', theme);
+                    
+                    document.querySelectorAll('.theme-btn').forEach(b => {
+                        b.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+    
+    {% if current_user.is_authenticated and current_user.role == 'student' %}
+        <a href="{{ url_for('student_record') }}">My Record</a>
+        <a href="{{ url_for('student_transactions') }}">My Transactions</a>
+        <a href="{{ url_for('student_blocks') }}">My Blocks</a>
+    {% endif %}
+    
+</body>
+</html>
